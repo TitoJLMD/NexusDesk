@@ -20,6 +20,11 @@ namespace NexusDesk {
     [DataMember] public string Name;
     [DataMember] public List<Entry> Items=new List<Entry>();
     [DataMember] public string First;
+    [DataMember] public int Scene;
+    [DataMember] public string Photo;
+    [DataMember] public bool HideClock;
+    [DataMember] public List<string> Positions;
+    public void ResetDesktop(){Positions=null;}
     public Entry Add(string title,string path,bool folder) {
         var item=new Entry {Name=Store.Title(title),Target=path,Folder=folder,Star=true};
         item.Target=JumpIntoAction.Resolve(item);
@@ -42,6 +47,8 @@ namespace NexusDesk {
         name=Store.Title(name);
         if(Profiles.Any(x=>Store.Same(x.Name,name))) throw new InvalidDataException("Ya existe un perfil con ese nombre.");
         var p=new Profile{Name=name};
+        if(copy){p.Scene=Current.Scene;p.Photo=Current.Photo;p.HideClock=Current.HideClock;
+            if(Current.Positions!=null)p.Positions=new List<string>(Current.Positions);}
         if(copy) foreach(var e in Current.Items) p.Items.Add(new Entry{Name=e.Name,Target=e.Target,Folder=e.Folder,Star=e.Star});
         Profiles.Add(p); Active=Profiles.Count-1;return p;
     }
@@ -85,6 +92,9 @@ namespace NexusDesk {
             if(p==null || p.Items==null || p.Items.Count>150 || !names.Add(Title(p.Name)))
                 throw new InvalidDataException("Hay un perfil duplicado o incorrecto.");
             p.Name=Title(p.Name);
+            if(p.Scene<0 || p.Scene>3)p.Scene=0;
+            if(p.Positions!=null && (p.Positions.Count>180 || p.Positions.Any(x=>x==null || x.Length>1200)))p.Positions=null;
+            if(!string.IsNullOrEmpty(p.Photo) && !System.Text.RegularExpressions.Regex.IsMatch(p.Photo,@"\A[0-9a-f]{32}\.jpg\z"))p.Photo=null;
             var paths=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach(var e in p.Items) {
                 if(e==null || e.Runs<0 || e.Last<0 || e.Last>DateTime.MaxValue.Ticks || !paths.Add(JumpIntoAction.Resolve(e)))
@@ -124,7 +134,7 @@ namespace NexusDesk {
         if(Data==null)Data=State.Default();
         Save();
     }
-    static void Atomic(string file,byte[] bytes,string backup) {
+    internal static void Atomic(string file,byte[] bytes,string backup) {
         string temp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
         try {
             using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {

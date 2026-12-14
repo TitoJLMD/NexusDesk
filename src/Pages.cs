@@ -90,6 +90,7 @@ namespace NexusDesk {
     }
     void Settings(){
         actions.Children.Add(Btn("Abrir datos",()=>Folder(store.Root),"\uE8B7"));
+        if(surface!=null)PanelRow("Escritorio","Cambia el paisaje, añade una foto o ajusta el reloj.",Btn("Personalizar",Customize));
         PanelRow("Color de la interfaz","Elige un acento para todos los perfiles.",
             Btn("Menta",()=>Change(()=>store.Data.Purple=false,"Acento menta"),"",!store.Data.Purple),
             Btn("Lavanda",()=>Change(()=>store.Data.Purple=true,"Acento lavanda"),"",store.Data.Purple));
@@ -102,9 +103,9 @@ namespace NexusDesk {
         Heading("Actualizaciones");
         PanelRow("Instalar en otra carpeta","Elige un ZIP más reciente y confirma su SHA-256 obtenido de una fuente de confianza. Se conservará esta instalación.",Btn("Verificar ZIP",Update));
         Heading("Acerca de");
-        PanelRow("NexusDesk  "+Program.Version+" beta   ·   x64","Derivado de SalsaNOW para uso no comercial. Consulta LICENSE y CREDITOS.md junto al ejecutable.",Btn("Ver licencia",()=>{
-            var text=TextArea(File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"LICENSE")),400);text.Margin=new Thickness(14);
-            new Window{Owner=Win,Title="PolyForm Noncommercial 1.0.0",Background=BrushOf(dark),Width=625,Height=470,Content=text,WindowStartupLocation=WindowStartupLocation.CenterOwner,Resources=Win.Resources}.ShowDialog();
+        PanelRow("NexusDesk  "+Program.Version+" beta   ·   x64","Derivado de SalsaNOW para uso no comercial. Consulta la guía y la licencia incluidas.",Btn("Guía y licencia",()=>{
+            var text=TextArea(Embedded("LEEME.txt")+"\n\n"+Embedded("CREDITOS.md")+"\n\n"+Embedded("LICENSE"),400);text.Margin=new Thickness(14);
+            new Window{Owner=Win,Title="NexusDesk · Guía, créditos y licencia",Background=BrushOf(dark),Width=625,Height=470,Content=text,WindowStartupLocation=WindowStartupLocation.CenterOwner,Resources=Win.Resources}.ShowDialog();
         }));
     }
     void Update(){

@@ -66,7 +66,7 @@
        </DockPanel>
       </Button>
      </Border>
-     <TextBlock Name="Foot" Text="NexusDesk   /   v0.2.0 beta" Foreground="#8397B3" FontSize="11" Margin="8,18,0,0"/>
+     <TextBlock Name="Foot" Text="NexusDesk   /   v0.3.0 beta" Foreground="#8397B3" FontSize="11" Margin="8,18,0,0"/>
     </StackPanel>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="Nav"/></ScrollViewer>
    </DockPanel>

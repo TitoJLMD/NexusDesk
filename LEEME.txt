@@ -1,20 +1,46 @@
-NexusDesk 0.2.0 beta para Windows x64
+NexusDesk Desktop 0.3.0 para Windows x64
 
-1. Extrae todo el ZIP en una carpeta con permiso de escritura, como Documentos.
-2. Abre NexusDesk.exe. Se requiere Windows 10 u 11 de 64 bits con .NET Framework 4.8 o posterior.
-3. En Aplicaciones agrega archivos .exe, accesos .lnk o carpetas locales que conozcas. También puedes arrastrarlos. Una estrella marca los favoritos del perfil.
-4. En el menú de tres puntos cambia el nombre, vuelve a localizar el destino o elige qué acceso se propondrá al abrir NexusDesk. Quitar un acceso conserva el archivo original.
+Esta guía describe el uso previsto de la versión en desarrollo. El código fuente aún no se ha compilado ni probado en ejecución.
 
-Ctrl + N agrega una aplicación. Ctrl + F busca. F5 vuelve a cargar la vista. Esc vuelve a Inicio.
+PRIMER INICIO
 
-Perfiles permite crear, duplicar, renombrar o eliminar colecciones. Copias permite guardarlas, exportarlas y recuperarlas. Los datos se conservan junto al programa en Datos. Al moverlo, copia también esa carpeta. Las rutas de los programas son absolutas y pueden necesitar ajustes en otro equipo. Las copias incluyen los ajustes, el historial y los accesos. Conserva por separado tus documentos, aplicaciones y partidas.
+En Windows 10 u 11 x64 con .NET Framework 4.8 o posterior, guarda el ejecutable en una carpeta donde puedas escribir. NexusDesk guarda su configuración en Datos junto al ejecutable. El icono, la guía y la licencia se incluyen como recursos del programa. La aplicación se abre sobre el escritorio del usuario. Puedes volver a una ventana con F11 o salir con el botón de encendido de la barra inferior.
 
-En Ajustes puedes activar la confirmación al abrir. Cada acceso .lnk puede apuntar a programas o comandos. Revisa su origen. Usa solamente aplicaciones y copias de confianza. El diagnóstico comprueba la existencia del acceso y no comprueba el contenido de los archivos .lnk. En Diagnóstico puedes guardar el informe y revisar el registro local. Revisa los nombres y rutas antes de compartirlo.
+ESCRITORIO
 
-Para actualizar elige un ZIP de una versión superior en Ajustes, indica el SHA-256 publicado por un canal de confianza y selecciona una carpeta. Se instalará en paralelo y copiará los perfiles. Cierra la versión anterior antes de iniciar la nueva. Se conserva la instalación previa para volver a ella. La huella comprueba integridad y requiere que confíes en quien la publica.
+Abre Inicio con el símbolo de la N. Escribe parte de un nombre para buscar accesos y herramientas. Pulsa Intro para abrir la primera coincidencia. Los favoritos del perfil aparecen en el escritorio. Haz clic para abrir, arrastra para mover y usa el botón derecho para ver opciones. Un clic derecho en el fondo permite añadir accesos, ordenar los iconos y personalizar el escritorio.
 
-Si NexusDesk no inicia, comprueba permisos de escritura y .NET Framework 4.8. Consulta Datos\NexusDesk.log. Si el perfil está dañado, la aplicación conserva el archivo y busca la última copia válida. Si lo necesitas, con la aplicación cerrada guarda una copia de Datos y cambia el nombre de esa carpeta para comenzar de nuevo.
+La barra inferior permite abrir o recuperar el explorador, el panel de aplicaciones, las notas y los ajustes del fondo. Pulsa el reloj para consultar el calendario. Las herramientas de NexusDesk se pueden mover por su título y redimensionar por la esquina inferior derecha. Un doble clic sobre el título alterna entre maximizar y restaurar. Usa Alt + Tab para los programas externos de Windows.
 
-Para equipos locales y escritorios donde tengas permiso. No desbloquea servicios de terceros. El ejecutable no lleva firma comercial. La aplicación funciona sin conexión y no envía registros. Los programas que abras tienen sus propias políticas.
+ATAJOS
 
-Derivado parcial de SalsaNOW. Uso no comercial. Consulta LICENSE y CREDITOS.md.
+F11              Alternar entre pantalla completa y ventana.
+Ctrl + Espacio   Abrir o cerrar Inicio.
+Ctrl + E         Abrir Este equipo.
+Ctrl + D         Ocultar o recuperar las ventanas internas visibles.
+Ctrl + W         Cerrar la ventana interna activa.
+Ctrl + F         Buscar en las aplicaciones.
+Ctrl + N         Añadir un programa o un acceso directo.
+Ctrl + S         Guardar el contenido del editor de notas cuando tiene el foco.
+F5               Actualizar la vista.
+Esc              Cerrar el menú, minimizar la ventana activa o volver a ventana.
+
+ARCHIVOS Y NOTAS
+
+Usa Este equipo para recorrer las unidades locales. La barra de dirección acepta carpetas locales. Puedes crear carpetas, copiar un archivo a otro destino sin sobrescribir, añadir accesos a un perfil y abrir documentos compatibles con las aplicaciones de Windows. Para otras operaciones, usa Abrir en el Explorador de Windows. Solo se muestran hasta 300 resultados entre las primeras 5001 entradas visibles de cada carpeta.
+
+Las notas se guardan en Datos\Notas.txt y son compartidas por los perfiles de esta instalación. Puedes elegir uno de tres fondos o una imagen JPG o PNG de hasta 32 MB. NexusDesk guarda una copia para el escritorio en Datos\Fondos.
+
+APLICACIONES, PERFILES Y COPIAS
+
+Agrega programas .exe, accesos .lnk y carpetas en Aplicaciones. También puedes arrastrarlos a NexusDesk. Solo abre aplicaciones y accesos de confianza. El menú de tres puntos permite corregir una ruta, cambiar el nombre, retirar un acceso o proponer su apertura al iniciar. Quitar un acceso conserva el archivo original.
+
+En Perfiles, crea o duplica una colección y cambia de perfil. Copias guarda y recupera los ajustes, los accesos y la organización del escritorio. La exportación JSON no incluye los programas, documentos, fotografías o notas. Para mover todos los datos de NexusDesk, copia la carpeta Datos completa. Corrige las rutas absolutas desde Aplicaciones si cambias de equipo.
+
+En Diagnóstico revisa las rutas y el registro local. El informe incluye nombres de perfiles y accesos. Revisa los datos antes de compartirlo. El programa no envía registros por Internet.
+
+ACTUALIZACIONES
+
+Para actualizar, selecciona un paquete ZIP de NexusDesk de una versión superior, indica su SHA-256 obtenido por un canal de confianza y elige la carpeta de destino. Se prepara una instalación en paralelo. Conserva la anterior hasta verificar los perfiles, fotografías y notas. La huella comprueba la integridad del paquete y no reemplaza una firma digital.
+
+NexusDesk está diseñado para sesiones de Windows autorizadas. Es una derivación parcial de SalsaNOW para uso no comercial. Puedes leer los créditos y la licencia en Ajustes.

@@ -1,59 +1,37 @@
-# NexusDesk
+# NexusDesk Desktop 0.3.0
 
-**0.2.0 beta · Windows x64 · Español**
+**Rama de desarrollo · Windows x64 · Fuentes sin compilar**
 
-NexusDesk reúne aplicaciones, accesos directos y carpetas en perfiles portátiles. Funciona en equipos y escritorios Windows autorizados. El paquete usa .NET Framework 4.8 y WPF. El gestor trabaja sin conexión y se ejecuta con los permisos del usuario.
+La primera pantalla es un escritorio de aplicación con Inicio, barra inferior, accesos, ventanas internas y explorador. El panel de la versión 0.2 sigue disponible desde Aplicaciones. La sesión de Windows y los procesos de terceros conservan su funcionamiento habitual.
 
-## Uso
+Consulta [la guía de continuidad](CONTINUAR_NEXUSDESK.md) para conocer lo implementado, las verificaciones pendientes y las instrucciones de construcción futura. El último pedido fue dejar las fuentes sin compilar. La rama de desarrollo no activa el flujo automático destinado a `main`.
 
-Descarga el paquete de Windows desde el artefacto de una compilación correcta en Actions. Extrae el ZIP interior completo en una carpeta de escritura. Abre `NexusDesk.exe`. Consulta [la guía](LEEME.txt) para las operaciones de importación y recuperación.
+## Uso previsto
 
-- Arrastra programas, accesos directos o carpetas y usa la estrella para fijarlos.
-- Pulsa Ctrl + F para filtrar por nombre o ruta. Ctrl + N abre el selector de programas.
-- Crea, duplica o cambia de perfil. El menú de cada acceso permite elegir qué programa se propondrá al abrir NexusDesk.
-- Guarda una copia manual, transfiere ajustes por JSON o restaura una de las diez copias automáticas.
-- Revisa los accesos rotos en Diagnóstico. Exporta el informe si lo necesitas.
-- Elige entre los acentos menta y lavanda. Puedes pedir confirmación antes de abrir cualquier programa.
+La opción de pantalla completa se activa al iniciar. Pulsa F11 para volver a ventana. Abre el menú Inicio con el símbolo de NexusDesk o con Ctrl + Espacio. El botón de salida está a la derecha de la barra inferior. La [guía de usuario](LEEME.txt) describe los accesos y la ubicación de los datos.
 
-## Compilar en Windows
+## Organización
 
-Desde PowerShell en esta carpeta, con .NET Framework 4.8 o posterior instalado, ejecuta
-
-```powershell
-.\build.ps1 -Test -Package
-```
-
-Se usa el compilador de C# 5 de Framework64. No se necesitan paquetes NuGet ni un SDK adicional. El script crea el icono, incrusta la interfaz, genera el ejecutable x64, ejecuta la comprobación de recursos y compila el programa de ejemplo y la batería de pruebas. Para la parte gráfica usa una sesión con WPF disponible. Las pruebas escriben en un directorio temporal y generan capturas locales en `build`. El ZIP final contiene solo los cinco archivos destinados al usuario.
-
-```powershell
-Get-FileHash .\build\NexusDesk-0.2.0-win-x64.zip -Algorithm SHA256
-.\build\NexusDesk.exe
-```
-
-Cada compilación produce su propia huella. Usa la huella del mismo artefacto que descargas. No se incluyen certificados de firma de código.
-
-## Estructura
-
-| Archivo | Función |
+| Archivos | Responsabilidad |
 | --- | --- |
-| src/Program.cs | Inicio, instancia única y registro rotativo local |
-| src/JumpIntoAction.cs | Validación y apertura de destinos elegidos |
-| src/Profiles.cs | Perfiles, escritura atómica, copias y recuperación |
-| src/Main.xaml, Shell.cs y Scenery.cs | Ventana, estilos, navegación e ilustración vectorial |
-| src/Library.cs y Pages.cs | Favoritos, búsqueda, controles de perfiles, diagnóstico y ajustes |
-| src/Health.cs | Comprobaciones de entorno y preparación de versiones verificadas |
-| tests/ | Pruebas de interfaz, proceso de ejemplo, configuración y actualización |
-| tools/Icon.ps1 | Construcción del icono propio |
-| .github/workflows/windows.yml | Compilación de main y ejecución manual en Windows |
+| src/Program.cs, src/app.manifest | Entrada de la aplicación, usuario actual, instancia única y registro local |
+| src/Workspace.cs | Escritorio, composición del panel, capas y ciclo de vida de las ventanas internas |
+| src/DeskBar.cs | Inicio, búsqueda, reloj, calendario, barra de tareas y menú contextual |
+| src/DesktopIcons.cs, src/Horizon.cs | Iconos, posición, fondos vectoriales y fotografía local |
+| src/FileDesk.cs | Navegador de archivos y notas locales |
+| src/Main.xaml, src/Shell.cs, src/Scenery.cs | Estilos y panel de administración reutilizado de la versión 0.2 |
+| src/Library.cs, src/JumpIntoAction.cs | Favoritos, historial y apertura de programas seleccionados |
+| src/Profiles.cs, src/Pages.cs | Persistencia de ajustes, perfiles, copias y recuperación |
+| src/Health.cs | Diagnóstico y actualización manual en una ubicación nueva |
+| tools/Icon.ps1, build.ps1 | Icono, recursos, compilación x64 y empaquetado |
+| tests/Example.cs, tests/Suite.cs | Programa de ejemplo y pruebas para ejecutar en el futuro |
 
-## Datos y límites
+## Datos
 
-Cada instalación crea `Datos/perfiles.json`, `Datos/Copias` y `Datos/NexusDesk.log`. El formato 1 admite 16 perfiles y 150 accesos por perfil con un límite total de 2 MB. Las rutas son absolutas. Las copias pueden contener rutas privadas. No las publiques. El registro refleja solicitudes de apertura y no garantiza que un programa externo haya terminado de cargar.
+La instalación escribe en `Datos` junto a la aplicación. Se mantienen hasta diez copias automáticas de los perfiles, además de las copias manuales. Las notas de la instalación y las fotografías locales se guardan aparte. Para trasladar todo, conserva la carpeta completa. Los accesos son rutas absolutas. Revisa las rutas en el equipo de destino. Nunca subas tus datos personales al repositorio.
 
-Las actualizaciones se preparan de forma manual en un directorio nuevo. El gestor comprueba una huella SHA-256 facilitada por el usuario, el contenido permitido, la versión y la arquitectura. Confirma la procedencia del paquete por un canal fiable. Un hash suministrado por un origen no confiable no acredita la identidad del autor. El instalador no lanza la nueva versión. La migración copia los perfiles activos y deja en la carpeta anterior el historial de copias y registros.
+## Distribución prevista
 
-Para futuras versiones actualiza AssemblyVersion, AssemblyFileVersion, AssemblyInformationalVersion y Program.Version en Program.cs, la identidad del manifiesto, la versión en Main.xaml y la documentación. Usa una versión en tres partes como 0.2.1. Ejecuta todas las pruebas y conserva la huella que genera ese mismo paquete.
+La configuración prepara un único ejecutable para Windows x64 con .NET Framework 4.8, con licencia, créditos y guía integrados. El ZIP es una opción adicional para actualización manual. La verificación por huella requiere una fuente confiable para el SHA-256. El programa no está firmado.
 
-## Origen y licencia
-
-Derivación parcial del código de SalsaNOW con una aplicación WPF independiente. [Créditos y alcance de la adaptación](CREDITOS.md). Uso no comercial bajo [PolyForm Noncommercial 1.0.0](LICENSE). No incorpora los componentes propietarios, la intervención en procesos, el manejo de Steam, el cierre de servicios ni la modificación de restricciones de plataformas externas.
+[Créditos](CREDITOS.md) y [licencia PolyForm Noncommercial 1.0.0](LICENSE). Esta aplicación independiente funciona dentro de una sesión de Windows autorizada. No administra ni desbloquea servicios de terceros.

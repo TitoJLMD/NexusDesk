@@ -8,13 +8,13 @@ using System.Windows;
 using System.Windows.Threading;
 [assembly:AssemblyTitle("NexusDesk")]
 [assembly:AssemblyProduct("NexusDesk")]
-[assembly:AssemblyDescription("Organizador portátil de aplicaciones y perfiles")]
-[assembly:AssemblyVersion("0.2.0.0")]
-[assembly:AssemblyFileVersion("0.2.0.0")]
-[assembly:AssemblyInformationalVersion("0.2.0-beta")]
+[assembly:AssemblyDescription("Escritorio portátil de Windows con ventanas y explorador")]
+[assembly:AssemblyVersion("0.3.0.0")]
+[assembly:AssemblyFileVersion("0.3.0.0")]
+[assembly:AssemblyInformationalVersion("0.3.0-beta")]
 namespace NexusDesk {
  internal static class Program {
-    public const string Version = "0.2.0";
+    public const string Version = "0.3.0";
     private const string InstanceMutexName = @"Local\NexusDesk.SingleInstance";
     private static Mutex instanceMutex;
     static bool TryAcquireSingleInstance() {
@@ -40,12 +40,13 @@ namespace NexusDesk {
             Log.Initialize(store.Root);
             store.Load();
             var ui=new Shell(store);
+            ui.StartDesktop(true);
             return app.Run(ui.Win);
         } catch(Exception ex) {
             Log.Error(ex);
             if(args.Length==1 && args[0]=="--comprobar") return 2;
             MessageBox.Show("No se pudo abrir NexusDesk.\n"+ex.Message+
-              "\n\nExtrae la carpeta completa en una ubicación donde puedas guardar archivos.","NexusDesk",MessageBoxButton.OK,MessageBoxImage.Error);
+              "\n\nGuarda el ejecutable en una carpeta donde tengas permiso de escritura.","NexusDesk",MessageBoxButton.OK,MessageBoxImage.Error);
             return 1;
         } finally {if(instanceMutex!=null) instanceMutex.Dispose();}
     }

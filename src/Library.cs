@@ -108,7 +108,7 @@ namespace NexusDesk {
         if(!JumpIntoAction.Available(item)){Warn("No se encuentra «"+item.Name+"». Puedes corregir la ruta en Aplicaciones → Más opciones.");return;}
         if((store.Data.Ask || startup || item.Target.EndsWith(".lnk",StringComparison.OrdinalIgnoreCase)) &&
              !Confirm((startup?"Acceso elegido al iniciar el perfil.\n\n":"")+"¿Abrir «"+item.Name+"»?\n\n"+item.Target))return;
-        JumpIntoAction.Start(item);
+        if(surface!=null && item.Folder)OpenFiles(item.Target);else JumpIntoAction.Start(item);
         Change(()=>{item.Last=DateTime.UtcNow.Ticks;if(item.Runs<int.MaxValue)item.Runs++;},"Se solicitó abrir "+item.Name);
     }
     string ChooseFolder(string title) {

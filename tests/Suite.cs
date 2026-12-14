@@ -42,6 +42,54 @@ namespace NexusDesk {
         return path;
     }
     static string Hash(string file){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(File.ReadAllBytes(file))).Replace("-","");}
+    static void DesktopCases(string root) {
+        var store=new Store(Path.Combine(root,"Escritorio aislado"));
+        store.Load();Log.Initialize(store.Root);
+        var shell=new Shell(store);var win=shell.Win;
+        shell.StartDesktop(false);
+        win.ShowActivated=false;win.ShowInTaskbar=false;win.WindowStartupLocation=WindowStartupLocation.Manual;
+        win.Left=-3500;win.Top=0;win.Show();Pump(win);
+        Check(win.Content==shell.surface && shell.frames.Count==0,"Inicio directo en el escritorio");
+        Capture(win,"desktop");
+        shell.StartMenu();Pump(win);
+        Check(shell.menuResults.Children.Count>=6,"Menu Inicio");
+        shell.menuQuery.Text="Notas rápidas";
+        Check(shell.menuResults.Children.Count==1,"Busqueda en Inicio");
+        Capture(win,"start");
+        ((Button)shell.menuResults.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Pump(win);Check(shell.frames.ContainsKey("notes") && shell.notesEditor!=null,"Abrir notas desde Inicio");
+        var notes=shell.frames["notes"];
+        shell.notesEditor.Text="Nota de prueba";
+        var content=(DockPanel)((Grid)notes.View.Child).Children[1];
+        var save=((DockPanel)content.Children[0]).Children.OfType<Button>().Single();
+        save.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(File.ReadAllText(Path.Combine(store.Root,"Notas.txt"))=="Nota de prueba","Guardar nota");
+        shell.Minimize(notes);Check(!notes.Visible,"Minimizar ventana");
+        shell.OpenNotes();Check(notes.Visible && shell.frames.Count==1,"Reactivar sin duplicar");
+        shell.Maximize(notes);Pump(win);Check(notes.Full && notes.View.ActualWidth>500,"Maximizar ventana");
+        shell.Maximize(notes);Check(!notes.Full,"Restaurar ventana");
+        shell.OpenFiles(store.Root);Pump(win);
+        var folder=Shell.FileDesk.MakeFolder(store.Root,"Carpeta de prueba");
+        Check(Directory.Exists(folder),"Crear carpeta");
+        Reject(()=>Shell.FileDesk.MakeFolder(store.Root,".."),"Rechazar directorio superior como nombre");
+        Reject(()=>Shell.FileDesk.MakeFolder(store.Root,@"salida\otra"),"Rechazar nombre compuesto");
+        shell.explorer.Navigate(folder,true);shell.explorer.Back();
+        Check(Store.Same(shell.explorer.Current,store.Root),"Volver a la carpeta previa");
+        shell.ShowDesktop();Check(shell.frames.Values.All(f=>!f.Visible),"Mostrar escritorio");
+        shell.ShowDesktop();Check(shell.frames.Values.All(f=>f.Visible),"Recuperar las ventanas");
+        shell.Go(1);Pump(win);Check(shell.frames.ContainsKey("panel"),"Abrir panel desde el escritorio");
+        shell.CloseFrame(shell.frames["panel"]);shell.Go(5);Pump(win);
+        Check(shell.frames["panel"].Visible,"Cerrar y reabrir el panel");
+        shell.Customize();Pump(win);Capture(win,"windows");
+        Check(shell.frames.Count==4,"Cuatro ventanas internas");
+        store.Change(()=>{store.Data.Current.Scene=2;store.Data.Current.HideClock=true;
+            store.Data.Current.Positions=new System.Collections.Generic.List<string>{"notes","files"};});
+        shell.Refresh();var read=Store.Read(store.Config);
+        Check(read.Current.Scene==2 && read.Current.HideClock && read.Current.Positions[0]=="notes","Persistencia de personalizacion");
+        foreach(var f in shell.frames.Values.ToArray())shell.CloseFrame(f);
+        Check(shell.frames.Count==0,"Cerrar todas las ventanas");
+        win.Close();
+    }
     [STAThread] static int Main(){
         string root=Path.Combine(bin,"Pruebas "+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -128,6 +176,7 @@ namespace NexusDesk {
             var dir=Upgrade.Stage(zip,hash,root,store,old);
             Check(File.Exists(Path.Combine(dir,"NexusDesk.exe")) && Store.Read(Path.Combine(dir,@"Datos\perfiles.json")).Profiles.Count==2,"Actualizacion paralela con perfiles");
             Check(Health.Report(recovered).Contains("Prueba local") && File.Exists(Log.FilePath),"Informe y registro");
+            DesktopCases(root);
             Console.WriteLine("PASS: "+count);app.Shutdown();return 0;
         }catch(Exception ex){Console.Error.WriteLine(ex);return 1;}
         finally{

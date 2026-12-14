@@ -35,14 +35,14 @@ namespace NexusDesk {
     bool starred;
     UniformGrid tiles;
     void Layout() {
-        bool small=Win.ActualHeight<635;
+        bool small=Win.ActualHeight<635 || (surface!=null && (panelGrid.ActualHeight<600 || panelGrid.ActualWidth<850));
         Get<StackPanel>("Brand").Margin=new Thickness(9,0,0,small?14:36);
         Get<DockPanel>("Sidebar").Margin=new Thickness(15,small?15:24,15,small?11:18);
         Get<TextBlock>("Foot").Visibility=small?Visibility.Collapsed:Visibility.Visible;
         foreach(var h in nav.Children.OfType<TextBlock>())h.Visibility=small?Visibility.Collapsed:Visibility.Visible;
         foreach(var b in nav.Children.OfType<Button>())b.Height=small?40:44;
         if(tiles!=null){
-            tiles.Columns=Win.ActualWidth<970?2:3;
+            tiles.Columns=(surface==null?Win.ActualWidth:panelGrid.ActualWidth)<970?2:3;
             ((Border)body.Children[0]).Height=Win.ActualHeight<700?169:192;
         }
     }
@@ -127,6 +127,7 @@ namespace NexusDesk {
         nav=Get<StackPanel>("Nav");body=Get<StackPanel>("Body");actions=Get<StackPanel>("Actions");scroll=Get<ScrollViewer>("Scroll");
         Get<Button>("User").Click+=delegate{Go(2);};
         Win.PreviewKeyDown+=delegate(object sender,KeyEventArgs e){
+            if(surface!=null && DesktopKey(e)){e.Handled=true;return;}
             if(Keyboard.Modifiers==ModifierKeys.Control && e.Key==Key.F){Go(1);search.Focus();search.SelectAll();e.Handled=true;}
             else if(Keyboard.Modifiers==ModifierKeys.Control && e.Key==Key.N){Safe(()=>Add(false));e.Handled=true;}
             else if(e.Key==Key.F5){Refresh();e.Handled=true;}
@@ -147,6 +148,7 @@ namespace NexusDesk {
     }
     internal void Go(int index){
         page=index;Refresh();scroll.ScrollToTop();
+        if(surface!=null)ShowPanel();
     }
     internal void Refresh(){
         nav.Children.Clear();actions.Children.Clear();body.Children.Clear();tiles=null;
@@ -171,6 +173,7 @@ namespace NexusDesk {
         }
         switch(page){case 0:Home();break;case 1:Library();break;case 2:Profiles();break;case 3:Backups();break;case 4:Diagnostics();break;case 5:Settings();break;}
         Layout();
+        if(surface!=null)RefreshDesktop();
     }
  }
 }

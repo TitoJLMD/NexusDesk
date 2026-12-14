@@ -11,7 +11,7 @@ try {
     New-Item -Path $out -ItemType Directory -Force | Out-Null
     & .\tools\Icon.ps1 -OutputFile (Join-Path $out 'NexusDesk.ico')
     $refs = @('System','System.Core','System.Drawing','System.Windows.Forms','System.Xaml','System.Runtime.Serialization','System.Xml','System.IO.Compression','System.IO.Compression.FileSystem','WPF\WindowsBase','WPF\PresentationCore','WPF\PresentationFramework','WPF\UIAutomationTypes')
-    $opt = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/optimize+','/warnaserror+','/win32icon:build\NexusDesk.ico','/win32manifest:src\app.manifest','/resource:src\Main.xaml,Main.xaml','/resource:build\NexusDesk.ico,NexusDesk.ico')
+    $opt = @('/nologo','/target:winexe','/platform:x64','/codepage:65001','/optimize+','/warnaserror+','/win32icon:build\NexusDesk.ico','/win32manifest:src\app.manifest','/resource:src\Main.xaml,Main.xaml','/resource:LICENSE,LICENSE','/resource:CREDITOS.md,CREDITOS.md','/resource:LEEME.txt,LEEME.txt','/resource:build\NexusDesk.ico,NexusDesk.ico')
     foreach($lib in $refs){$opt += "/reference:$fx\$lib.dll"}
     $sources = @(Get-ChildItem .\src\*.cs | Sort-Object Name | Select-Object -ExpandProperty FullName)
     & $compiler @opt '/out:build\NexusDesk.exe' @sources
@@ -31,6 +31,9 @@ try {
         if($LASTEXITCODE -ne 0){throw 'Fallo de pruebas'}
     }
     if($Package){
+        $exe=Join-Path $out 'NexusDesk.exe'
+        $digest=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+        [IO.File]::WriteAllText("$exe.sha256","$digest  NexusDesk.exe")
         $files = @('NexusDesk.exe','VERSION.txt','LICENSE','CREDITOS.md','LEEME.txt') | ForEach-Object {Join-Path $out $_}
         $zip=Join-Path $out "NexusDesk-$version-win-x64.zip"
         Compress-Archive -LiteralPath $files -DestinationPath $zip -Force

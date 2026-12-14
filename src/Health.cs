@@ -23,7 +23,10 @@ namespace NexusDesk {
     }
     public static int SelfCheck(string root){
         if(!Environment.Is64BitProcess || !FrameworkOk() || !CanWrite(root))return 1;
-        if(typeof(Program).Assembly.GetManifestResourceStream("Main.xaml")==null)return 2;
+        foreach(string name in new[]{"Main.xaml","NexusDesk.ico","LICENSE","CREDITOS.md","LEEME.txt"}){
+            using(var embedded=typeof(Program).Assembly.GetManifestResourceStream(name))
+                if(embedded==null || embedded.Length==0)return 2;
+        }
         State state=State.Default();Store.Pack(state);
         var cfg=Path.Combine(root,@"Datos\perfiles.json");
         if(File.Exists(cfg)) Store.Read(cfg);
@@ -83,12 +86,28 @@ namespace NexusDesk {
                         throw new InvalidDataException("El programa no corresponde a la versión y arquitectura indicadas.");
                     Directory.CreateDirectory(Path.Combine(staging,"Datos"));
                     store.Export(Path.Combine(staging,@"Datos\perfiles.json"));
+                    string notes=Path.Combine(store.Root,"Notas.txt");
+                    if(File.Exists(notes))File.Copy(notes,Path.Combine(staging,@"Datos\Notas.txt"));
+                    foreach(var name in store.Data.Profiles.Select(p=>p.Photo).Where(n=>!string.IsNullOrEmpty(n)).Distinct()){
+                        var picture=Path.Combine(store.Root,"Fondos",name);
+                        if(!File.Exists(picture))continue;
+                        var dest=Directory.CreateDirectory(Path.Combine(staging,@"Datos\Fondos")).FullName;
+                        File.Copy(picture,Path.Combine(dest,name),false);
+                    }
                     Directory.Move(staging,folder);
                 } finally {
                     if(Directory.Exists(staging)) {
                         foreach(string name in Allowed)File.Delete(Path.Combine(staging,name));
                         string d=Path.Combine(staging,"Datos");
-                        if(Directory.Exists(d)){File.Delete(Path.Combine(d,"perfiles.json"));Directory.Delete(d);}
+                        if(Directory.Exists(d)){
+                            File.Delete(Path.Combine(d,"perfiles.json"));File.Delete(Path.Combine(d,"Notas.txt"));
+                            var art=Path.Combine(d,"Fondos");
+                            if(Directory.Exists(art)){
+                                foreach(string file in Directory.GetFiles(art,"*.jpg"))File.Delete(file);
+                                Directory.Delete(art);
+                            }
+                            Directory.Delete(d);
+                        }
                         Directory.Delete(staging);
                     }
                 }
