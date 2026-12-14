@@ -1,0 +1,31 @@
+name: NexusDesk Windows x64
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexusdesk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - name: Obtener codigo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar, probar y empaquetar
+        shell: pwsh
+        run: ./build.ps1 -Test -Package
+      - name: Guardar ZIP y huella de integridad
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: NexusDesk-Windows-x64
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            build/NexusDesk-*-win-x64.zip
+            build/NexusDesk-*-win-x64.zip.sha256

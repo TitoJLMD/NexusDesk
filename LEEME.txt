@@ -1,0 +1,20 @@
+NexusDesk 0.2.0 beta para Windows x64
+
+1. Extrae todo el ZIP en una carpeta con permiso de escritura, como Documentos.
+2. Abre NexusDesk.exe. Se requiere Windows 10 u 11 de 64 bits con .NET Framework 4.8 o posterior.
+3. En Aplicaciones agrega archivos .exe, accesos .lnk o carpetas locales que conozcas. También puedes arrastrarlos. Una estrella marca los favoritos del perfil.
+4. En el menú de tres puntos cambia el nombre, vuelve a localizar el destino o elige qué acceso se propondrá al abrir NexusDesk. Quitar un acceso conserva el archivo original.
+
+Ctrl + N agrega una aplicación. Ctrl + F busca. F5 vuelve a cargar la vista. Esc vuelve a Inicio.
+
+Perfiles permite crear, duplicar, renombrar o eliminar colecciones. Copias permite guardarlas, exportarlas y recuperarlas. Los datos se conservan junto al programa en Datos. Al moverlo, copia también esa carpeta. Las rutas de los programas son absolutas y pueden necesitar ajustes en otro equipo. Las copias incluyen los ajustes, el historial y los accesos. Conserva por separado tus documentos, aplicaciones y partidas.
+
+En Ajustes puedes activar la confirmación al abrir. Cada acceso .lnk puede apuntar a programas o comandos. Revisa su origen. Usa solamente aplicaciones y copias de confianza. El diagnóstico comprueba la existencia del acceso y no comprueba el contenido de los archivos .lnk. En Diagnóstico puedes guardar el informe y revisar el registro local. Revisa los nombres y rutas antes de compartirlo.
+
+Para actualizar elige un ZIP de una versión superior en Ajustes, indica el SHA-256 publicado por un canal de confianza y selecciona una carpeta. Se instalará en paralelo y copiará los perfiles. Cierra la versión anterior antes de iniciar la nueva. Se conserva la instalación previa para volver a ella. La huella comprueba integridad y requiere que confíes en quien la publica.
+
+Si NexusDesk no inicia, comprueba permisos de escritura y .NET Framework 4.8. Consulta Datos\NexusDesk.log. Si el perfil está dañado, la aplicación conserva el archivo y busca la última copia válida. Si lo necesitas, con la aplicación cerrada guarda una copia de Datos y cambia el nombre de esa carpeta para comenzar de nuevo.
+
+Para equipos locales y escritorios donde tengas permiso. No desbloquea servicios de terceros. El ejecutable no lleva firma comercial. La aplicación funciona sin conexión y no envía registros. Los programas que abras tienen sus propias políticas.
+
+Derivado parcial de SalsaNOW. Uso no comercial. Consulta LICENSE y CREDITOS.md.

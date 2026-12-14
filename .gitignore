@@ -1,0 +1,12 @@
+/build/
+/out/
+/bin/
+/obj/
+/cache/
+/Datos/
+*.user
+*.suo
+*.log
+*.pfx
+*.zip
+.vs/
